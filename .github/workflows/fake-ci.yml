@@ -3,6 +3,7 @@
 #   .demo/no-approval  -> buildkite/check-required-reviews fails
 #   .demo/fail-ci      -> buildkite/discord fails on merge-queue/* test branches
 #   .demo/head-red     -> buildkite/discord fails on every other branch
+#   .demo/slow         -> buildkite/discord takes 90s on merge-queue/* test branches
 name: fake-ci
 on: [push]
 jobs:
@@ -15,6 +16,7 @@ jobs:
         with:
           name: "buildkite/discord"
       - run: sleep 5
+      - run: if [[ "$GITHUB_REF_NAME" == merge-queue/* && -f .demo/slow ]]; then sleep 90; fi
       - run: |
           if [[ "$GITHUB_REF_NAME" == merge-queue/* ]]; then
             test ! -f .demo/fail-ci
