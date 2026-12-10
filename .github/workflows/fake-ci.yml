@@ -1,0 +1,39 @@
+# Fake CI: posts the two statuses the merge bot waits for.
+# Marker files make a status fail on purpose:
+#   .demo/no-approval  -> buildkite/check-required-reviews fails
+#   .demo/fail-ci      -> buildkite/discord fails on merge-queue/* test branches
+#   .demo/head-red     -> buildkite/discord fails on every other branch
+name: fake-ci
+on: [push]
+jobs:
+  discord:
+    runs-on: ubuntu-latest
+    permissions: write-all
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ouzi-dev/commit-status-updater@v2
+        with:
+          name: "buildkite/discord"
+      - run: sleep 5
+      - run: |
+          if [[ "$GITHUB_REF_NAME" == merge-queue/* ]]; then
+            test ! -f .demo/fail-ci
+          else
+            test ! -f .demo/head-red
+          fi
+      - if: always()
+        uses: ouzi-dev/commit-status-updater@v2
+        with:
+          name: "buildkite/discord"
+          status: "${{ job.status }}"
+  reviewers:
+    runs-on: ubuntu-latest
+    permissions: write-all
+    steps:
+      - uses: actions/checkout@v4
+      - run: sleep 10 && test ! -f .demo/no-approval
+      - if: always()
+        uses: ouzi-dev/commit-status-updater@v2
+        with:
+          name: "buildkite/check-required-reviews"
+          status: "${{ job.status }}"
