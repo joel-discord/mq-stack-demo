@@ -1,2 +1,3 @@
 g6 part 1
 g6 part 2
+g6 part 3
